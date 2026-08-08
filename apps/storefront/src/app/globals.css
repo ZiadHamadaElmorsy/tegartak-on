@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   STOREFRONT — "Curated Gallery" Mode
+   Warm, boutique aesthetic per DESIGN.md
+   ============================================================ */
+
+:root,
+.storefront {
+  /* Storefront Warm palette */
+  --sf-bg: #faf9f6;
+  --sf-ink: #1a1a1a;
+  --sf-surface: #ffffff;
+  --sf-surface-muted: #f1ede7;
+  --sf-primary: #2456e6;
+  --sf-primary-soft: rgba(36, 86, 230, 0.08);
+  --sf-tinted-shadow: rgba(9, 20, 38, 0.08);
+
+  --background: var(--sf-bg);
+  --foreground: var(--sf-ink);
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    background-color: var(--sf-bg);
+    color: var(--sf-ink);
+  }
+
+  /* Storefront editorial display */
+  .display-lg {
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 56px;
+    letter-spacing: -0.02em;
+  }
+
+  /* RTL / Arabic font-size parity */
+  html[dir='rtl'] .display-lg {
+    font-size: 54px;
+    line-height: 1.2;
+  }
+}
+
+@layer components {
+  /* Storefront "Boutique" Squircle Buttons */
+  .btn-storefront {
+    height: 48px;
+    padding-inline: 24px;
+    border-radius: min(1.5rem * 1.2, 36px);
+    transition: background-color 200ms ease, letter-spacing 150ms ease, transform 150ms ease;
+  }
+
+  .btn-storefront--ink {
+    background-color: var(--sf-ink);
+    color: #ffffff;
+  }
+  .btn-storefront--ink:hover {
+    background-color: #000000;
+    letter-spacing: 0.02em;
+  }
+  .btn-storefront--accent {
+    background-color: var(--sf-primary);
+    color: #ffffff;
+  }
+  .btn-storefront--accent:hover {
+    background-color: color-mix(in srgb, var(--sf-primary) 88%, #000);
+    letter-spacing: 0.02em;
+  }
+  .btn-storefront--ghost {
+    background-color: transparent;
+    color: var(--sf-ink);
+    border: 1px solid color-mix(in srgb, var(--sf-ink) 20%, transparent);
+  }
+
+  /* Storefront Product Card */
+  .product-card {
+    overflow: hidden;
+    background-color: var(--sf-surface);
+    border-radius: 1.5rem;
+    box-shadow: 0 2px 8px var(--sf-tinted-shadow);
+    transition: box-shadow 250ms ease, transform 250ms ease;
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px var(--sf-tinted-shadow);
+  }
+  .product-card__image {
+    aspect-ratio: 4 / 5;
+    background-color: var(--sf-surface-muted);
+  }
+
+  /* Storefront Glassmorphism Nav */
+  .glass-nav {
+    position: sticky;
+    top: 0;
+    background-color: color-mix(in srgb, var(--sf-bg) 80%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--sf-tinted-shadow);
+  }
+}
+

@@ -1,0 +1,10 @@
+{
+  "name": "@tegartkon/config-eslint",
+  "version": "0.0.1",
+  "private": true,
+  "main": "index.js",
+  "peerDependencies": {
+    "eslint": "^8.0.0",
+    "typescript": "^5.0.0"
+  }
+}

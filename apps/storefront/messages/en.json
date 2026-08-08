@@ -1,0 +1,17 @@
+{
+  "Storefront": {
+    "storeName": "Store Name",
+    "tagline": "A curated collection, beautifully presented.",
+    "cart": "Cart",
+    "search": "Search",
+    "viewAll": "View all",
+    "featuredProducts": "Featured Products",
+    "featuredSubtitle": "A hand-picked selection from our latest arrivals",
+    "addToCart": "Add to Cart",
+    "quickView": "Quick View",
+    "price_from": "From",
+    "hero_title": "Welcome to our store",
+    "hero_subtitle": "Discover thoughtfully curated products designed with care.",
+    "shop_now": "Shop Now"
+  }
+}

@@ -1,0 +1,364 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   MERCHANT & MUSE DESIGN SYSTEM
+   Dual-natured architecture: Merchant Dashboard + Storefront
+   ============================================================ */
+
+/* ----- Merchant Mode (Dashboard) CSS Variables ----- */
+:root,
+.merchant {
+  /* Surfaces (Cool Slate) */
+  --surface: #f7f9fb;
+  --surface-dim: #d8dadc;
+  --surface-bright: #f7f9fb;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f2f4f6;
+  --surface-container: #eceef0;
+  --surface-container-high: #e6e8ea;
+  --surface-container-highest: #e0e3e5;
+  --on-surface: #191c1e;
+  --on-surface-variant: #45474c;
+  --inverse-surface: #2d3133;
+  --inverse-on-surface: #eff1f3;
+  --outline: #75777d;
+  --outline-variant: #c5c6cd;
+  --surface-tint: #545f73;
+
+  /* Primary (Deep Indigo/Slate) */
+  --primary: #091426;
+  --on-primary: #ffffff;
+  --primary-container: #1e293b;
+  --on-primary-container: #8590a6;
+  --inverse-primary: #bcc7de;
+
+  /* Secondary (Warm Gray) */
+  --secondary: #605e58;
+  --on-secondary: #ffffff;
+  --secondary-container: #e3dfd7;
+  --on-secondary-container: #65625c;
+
+  /* Tertiary (Electric Indigo) */
+  --tertiary: #040057;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #0d0093;
+  --on-tertiary-container: #7f82ff;
+
+  /* Error */
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+
+  /* Semantic shared */
+  --success: #2e7d32;
+  --warning: #b26a00;
+}
+
+/* ----- Storefront Mode (Warm) CSS Variables ----- */
+.storefront {
+  --sf-bg: #faf9f6;
+  --sf-ink: #1a1a1a;
+  --sf-surface: #ffffff;
+  --sf-surface-muted: #f1ede7;
+  --sf-primary: #2456e6;
+  --sf-primary-soft: rgba(36, 86, 230, 0.08);
+  --sf-tinted-shadow: rgba(9, 20, 38, 0.08);
+
+  --on-surface: #1a1a1a;
+  --surface: #faf9f6;
+  --outline: #8a8a85;
+}
+
+/* ============================================================
+   BASE LAYER — Typography, Reset, RTL
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* Map DESIGN.md radius to the border-border theme color */
+  :root {
+    --background: var(--surface);
+    --foreground: var(--on-surface);
+  }
+
+  .merchant {
+    --background: var(--surface);
+    --foreground: var(--on-surface);
+  }
+
+  .storefront {
+    --background: var(--sf-bg);
+    --foreground: var(--sf-ink);
+  }
+
+  html {
+    @apply antialiased;
+    font-family: var(--font-inter, theme('fontFamily.sans'));
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter, theme('fontFamily.sans'));
+  }
+
+  /* --- Typography system from DESIGN.md --- */
+  .display-lg {
+    font-family: var(--font-noto-serif, theme('fontFamily.serif'));
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 56px;
+    letter-spacing: -0.02em;
+  }
+
+  .display-lg--mobile {
+    font-family: var(--font-noto-serif, theme('fontFamily.serif'));
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 40px;
+  }
+
+  .headline-md {
+    font-family: var(--font-plex-sans, theme('fontFamily.plex-sans'));
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+  }
+
+  .body-md {
+    font-family: var(--font-inter, theme('fontFamily.sans'));
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+  }
+
+  .label-sm {
+    font-family: var(--font-plex-sans, theme('fontFamily.plex-sans'));
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* --- RTL / Arabic enhancements --- */
+  html[dir='rtl'] body {
+    font-family: var(--font-inter, var(--font-plex-sans, sans-serif));
+  }
+
+  /* Increase font sizes 10-15% for Arabic parity per DESIGN.md */
+  html[dir='rtl'] .display-lg,
+  html[dir='rtl'] .headline-md,
+  html[dir='rtl'] .body-md {
+    font-size: 1.12em;
+    line-height: 1.2;
+  }
+}
+
+/* ============================================================
+   COMPONENT LAYER — Reusable design-system primitives
+   ============================================================ */
+@layer components {
+  /* --- Dashboard Buttons --- */
+  .btn-dashboard {
+    @apply inline-flex items-center justify-center gap-2;
+    height: 40px;
+    padding-inline: 16px;
+    font-family: theme('fontFamily.plex-sans');
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: theme('borderRadius.DEFAULT');
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .btn-dashboard--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-dashboard--primary:hover {
+    background-color: var(--primary-container);
+  }
+  .btn-dashboard--secondary {
+    background-color: transparent;
+    color: var(--primary);
+    border: 1px solid var(--outline-variant);
+  }
+  .btn-dashboard--secondary:hover {
+    border-color: var(--outline);
+    background-color: var(--surface-container-low);
+  }
+
+  /* --- Storefront "Boutique" Squircle Buttons --- */
+  .btn-storefront {
+    @apply inline-flex items-center justify-center gap-2;
+    height: 48px;
+    padding-inline: 24px;
+    font-family: theme('fontFamily.plex-sans');
+    font-weight: 500;
+    font-size: 15px;
+    /* Squircle: organic rounding ~ 36% */
+    border-radius: min(theme('borderRadius.xl') * 1.2, 36px);
+    transition: background-color 200ms ease, letter-spacing 150ms ease, transform 150ms ease;
+  }
+
+  .btn-storefront--ink {
+    background-color: var(--sf-ink);
+    color: #ffffff;
+  }
+  .btn-storefront--ink:hover {
+    background-color: #000000;
+    letter-spacing: 0.02em;
+  }
+  .btn-storefront--accent {
+    background-color: var(--sf-primary);
+    color: #ffffff;
+  }
+  .btn-storefront--accent:hover {
+    background-color: color-mix(in srgb, var(--sf-primary) 88%, #000);
+    letter-spacing: 0.02em;
+  }
+  .btn-storefront--ghost {
+    background-color: transparent;
+    color: var(--sf-ink);
+    border: 1px solid color-mix(in srgb, var(--sf-ink) 20%, transparent);
+  }
+
+  /* --- Dashboard Input Fields --- */
+  .input-dashboard {
+    @apply w-full;
+    height: 40px;
+    padding-inline: 12px;
+    font-family: theme('fontFamily.sans');
+    font-size: 14px;
+    color: var(--on-surface);
+    background-color: var(--surface-container-lowest);
+    border: 1px solid var(--outline);
+    border-radius: theme('borderRadius.DEFAULT');
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .input-dashboard::placeholder {
+    color: var(--on-surface-variant);
+  }
+  .input-dashboard:focus {
+    outline: none;
+    border-color: var(--tertiary);
+    /* 2px offset ring in Electric Indigo per DESIGN.md */
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tertiary) 35%, transparent);
+  }
+
+  /* --- Dashboard Cards --- */
+  .card-dashboard {
+    background-color: var(--surface-container-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: theme('borderRadius.lg');
+    box-shadow: 0 1px 2px rgba(9, 20, 38, 0.03);
+  }
+  .card-dashboard--elevated {
+    background-color: var(--surface-container-lowest);
+    border-radius: theme('borderRadius.lg');
+    box-shadow: 0 2px 8px rgba(9, 20, 38, 0.04);
+  }
+
+  /* --- Status Pills (pill-shaped) --- */
+  .pill {
+    @apply inline-flex items-center;
+    padding-inline: 10px;
+    height: 22px;
+    font-family: theme('fontFamily.plex-sans');
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: theme('borderRadius.full');
+  }
+  .pill--success {
+    background-color: color-mix(in srgb, var(--success) 14%, transparent);
+    color: var(--success);
+  }
+  .pill--warning {
+    background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+    color: var(--warning);
+  }
+  .pill--neutral {
+    background-color: var(--surface-container-high);
+    color: var(--on-surface-variant);
+  }
+
+  /* --- Storefront Product Card --- */
+  .product-card {
+    @apply overflow-hidden;
+    background-color: var(--sf-surface);
+    border-radius: theme('borderRadius.xl');
+    box-shadow: 0 2px 8px var(--sf-tinted-shadow);
+    transition: box-shadow 250ms ease, transform 250ms ease;
+  }
+  .product-card:hover {
+    /* Lift-on-hover: shadow expands & softens */
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px var(--sf-tinted-shadow);
+  }
+  .product-card__image {
+    @apply relative;
+    aspect-ratio: 4 / 5;
+    background-color: var(--sf-surface-muted);
+  }
+  .product-card__body {
+    @apply p-4;
+  }
+  .product-card__quick-add {
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .product-card:hover .product-card__quick-add {
+    opacity: 1;
+  }
+
+  /* --- Storefront Glassmorphism Nav --- */
+  .glass-nav {
+    position: sticky;
+    top: 0;
+    background-color: color-mix(in srgb, var(--sf-bg) 80%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--sf-tinted-shadow);
+  }
+
+  /* --- Data Table --- */
+  .data-table {
+    @apply w-full text-left;
+    font-family: theme('fontFamily.sans');
+    font-size: 14px;
+    border-collapse: collapse;
+  }
+  .data-table thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--surface-container-low);
+    color: var(--on-surface-variant);
+    font-family: theme('fontFamily.plex-sans');
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: start;
+    border-bottom: 1px solid var(--outline-variant);
+    z-index: 1;
+  }
+  .data-table tbody tr {
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .data-table tbody tr:nth-child(even) {
+    background-color: color-mix(in srgb, var(--outline-variant) 30%, transparent);
+  }
+  .data-table td {
+    padding: 12px;
+    text-align: start;
+  }
+  .data-table td[data-align='end'] {
+    text-align: end;
+  }
+}

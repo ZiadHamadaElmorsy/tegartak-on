@@ -1,0 +1,17 @@
+{
+  "Storefront": {
+    "storeName": "اسم المتجر",
+    "tagline": "مجموعة منسقة، معروضة بذوق رفيع.",
+    "cart": "السلة",
+    "search": "بحث",
+    "viewAll": "عرض الكل",
+    "featuredProducts": "منتجات مميزة",
+    "featuredSubtitle": "مجموعة مختارة بعناية من أحدث الإصدارات",
+    "addToCart": "أضف إلى السلة",
+    "quickView": "عرض سريع",
+    "price_from": "يبدأ من",
+    "hero_title": "مرحبا بكم في متجرنا",
+    "hero_subtitle": "اكتشف منتجات منسقة بعناية ومصممة بكل اهتمام.",
+    "shop_now": "تسوق الآن"
+  }
+}
