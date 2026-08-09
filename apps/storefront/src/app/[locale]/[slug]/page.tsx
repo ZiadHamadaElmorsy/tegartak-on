@@ -1,5 +1,10 @@
+import { cookies } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import StoreNav from '@/components/StoreNav';
+import { sessionCookieName } from '@/lib/customer-auth';
+
+
 
 // While the storefront is not yet connected to the backend/data layer, we
 // treat the URL slug as a store handle. In production this should be resolved
@@ -45,6 +50,10 @@ export default async function StorePage({
     notFound();
   }
 
+  // Check the httpOnly session cookie (scoped per store) server-side.
+  const isLoggedIn = Boolean(cookies().get(sessionCookieName(slug))?.value);
+
+
   const formatPrice = (price: number) =>
     new Intl.NumberFormat(locale, {
       style: 'currency',
@@ -59,23 +68,11 @@ export default async function StorePage({
 
   return (
     <main>
-      {/* Store-specific glassmorphism navigation */}
-      <nav className="glass-nav z-10 flex items-center justify-between py-4">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-8 w-8 rounded-xl bg-[#1a1a1a]" />
-          <span className="label-sm">{store.name}</span>
-        </div>
-        <div className="flex items-center gap-5">
-          <button type="button" className="label-sm hover:opacity-60">
-            {t('search')}
-          </button>
-          <button type="button" className="label-sm hover:opacity-60">
-            {t('cart')}
-          </button>
-        </div>
-      </nav>
+      <StoreNav storeName={store.name} slug={slug} isLoggedIn={isLoggedIn} />
+
 
       {/* Store hero */}
+
       <section className="flex flex-col items-start gap-8 py-16 lg:py-20">
         <span className="label-sm text-[#2456e6]">{t('tagline')}</span>
         <h1 className="display-lg max-w-2xl">

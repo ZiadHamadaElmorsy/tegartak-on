@@ -1,8 +1,13 @@
+import { cookies } from 'next/headers';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import StoreNav from '@/components/StoreNav';
 import ProductDetails, {
   type ProductDetail,
 } from './ProductDetails';
+import { sessionCookieName } from '@/lib/customer-auth';
+
+
 
 // While the storefront is not yet connected to the backend/data layer, we
 // resolve products from placeholder data. In production this should be fetched
@@ -122,25 +127,16 @@ export default async function ProductPage({
     notFound();
   }
 
+  // Check the httpOnly session cookie (scoped per store) server-side.
+  const isLoggedIn = Boolean(cookies().get(sessionCookieName(slug))?.value);
+
   return (
     <main>
-      {/* Store-specific glassmorphism navigation */}
-      <nav className="glass-nav z-10 flex items-center justify-between py-4">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-8 w-8 rounded-xl bg-[#1a1a1a]" />
-          <span className="label-sm">{storeName}</span>
-        </div>
-        <div className="flex items-center gap-5">
-          <button type="button" className="label-sm hover:opacity-60">
-            {t('search')}
-          </button>
-          <button type="button" className="label-sm hover:opacity-60">
-            {t('cart')}
-          </button>
-        </div>
-      </nav>
+      <StoreNav storeName={storeName} slug={slug} isLoggedIn={isLoggedIn} />
+
 
       {/* Product detail */}
+
       <section className="py-10 lg:py-16">
         <ProductDetails
           product={product}
