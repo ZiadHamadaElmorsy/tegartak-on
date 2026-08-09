@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
 import { logoutCustomer } from '@/lib/customer-auth';
+import { useCart } from '@/lib/cart-context';
+import CartDrawer from './CartDrawer';
 
 interface StoreNavProps {
   storeName: string;
@@ -33,6 +35,7 @@ export default function StoreNav({
   const t = useTranslations('Storefront');
   const locale = useLocale();
   const router = useRouter();
+  const { itemCount, openCart } = useCart();
 
   const [query, setQuery] = useState('');
 
@@ -98,10 +101,21 @@ export default function StoreNav({
         )}
 
         {/* Cart */}
-        <button type="button" className="label-sm hover:opacity-60">
+        <button
+          type="button"
+          onClick={openCart}
+          className="relative inline-flex items-center gap-2 label-sm hover:opacity-60"
+          aria-label={t('cart')}
+        >
           {t('cart')}
+          {itemCount > 0 && (
+            <span className="cart-badge">{itemCount}</span>
+          )}
         </button>
       </div>
+
+      {/* Cart drawer */}
+      <CartDrawer slug={slug} />
     </nav>
   );
 }

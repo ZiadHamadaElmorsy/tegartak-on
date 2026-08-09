@@ -3,6 +3,7 @@ import { Inter, IBM_Plex_Sans, Noto_Serif } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import CartProviderClient from '@/components/CartProviderClient';
 import '../globals.css';
 
 const inter = Inter({
@@ -59,9 +60,11 @@ export default async function LocaleLayout({
         className={`${inter.variable} ${plexSans.variable} ${notoSerif.variable} storefront font-sans`}
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <div className="mx-auto min-h-screen w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-            {children}
-          </div>
+          <CartProviderClient>
+            <div className="mx-auto min-h-screen w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+              {children}
+            </div>
+          </CartProviderClient>
         </NextIntlClientProvider>
       </body>
     </html>

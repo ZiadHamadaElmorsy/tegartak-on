@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useCart } from '@/lib/cart-context';
 
 // Mirrors the Prisma `Product` + `Variant` models (see packages/database/prisma/schema.prisma)
 export type ProductAvailability = 'IN_STOCK' | 'OUT_OF_STOCK';
@@ -41,6 +42,7 @@ export default function ProductDetails({
   locale,
   t,
 }: ProductDetailsProps) {
+  const { addItem, openCart } = useCart();
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     product.variants && product.variants.length > 0
       ? product.variants[0].id
@@ -83,6 +85,21 @@ export default function ProductDetails({
     `Hello! I'm interested in "${product.name}".`,
   );
   const whatsappHref = `https://wa.me/20000000000?text=${whatsappMessage}`;
+
+  // Add the current selection (product + selected variant) to the cart.
+  // The price is snapshotted at add-time (variant override wins, else product
+  // price). After adding, we open the cart drawer as a lightweight confirmation.
+  const handleAddToCart = () => {
+    addItem({
+      productId: product.id,
+      variantId: selectedVariant?.id ?? null,
+      variantName: selectedVariant?.name ?? null,
+      name: product.name,
+      image: displayImage,
+      price,
+    });
+    openCart();
+  };
 
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
@@ -165,6 +182,7 @@ export default function ProductDetails({
         ) : (
           <button
             type="button"
+            onClick={handleAddToCart}
             className="btn-storefront btn-storefront--accent w-full"
           >
             {t.addToCart}
