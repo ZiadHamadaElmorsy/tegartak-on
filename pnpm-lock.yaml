@@ -139,6 +139,12 @@ importers:
 
   apps/storefront:
     dependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.0.0
+        version: 2.112.2
+      '@tegartkon/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       next:
         specifier: 14.2.5
         version: 14.2.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)

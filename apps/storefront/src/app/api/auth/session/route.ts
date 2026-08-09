@@ -1,13 +1,17 @@
+import { createHash } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { supabase, PrismaClient } from '@tegartkon/database';
+import { createClient } from '@supabase/supabase-js';
+
+import { PrismaClient } from '@tegartkon/database';
+
 
 /**
  * Customer session route handler (per store).
  *
  * - POST: sign in / register a customer via Supabase Auth, create/load the
  *   `Customer` row scoped by `storeId`, and set an httpOnly session cookie.
- * - DELETE: sign out and clear the httpOnly session cookie.
+ * - DELETE: clear the httpOnly session cookie (ends the current session on
+ *   this browser only — no global sign-out).
  *
  * The cookie name is scoped per store (`sf_session_${storeId}`) so sessions
  * never leak across stores even when multiple stores are open on the same
@@ -31,6 +35,58 @@ function cookieOptions(maxAge: number) {
     maxAge,
   };
 }
+
+/**
+ * Create a fresh Supabase client scoped to this single request.
+ *
+ * We intentionally do NOT reuse the shared singleton from @tegartkon/database
+ * here: the Supabase JS client keeps session state internally, and sharing one
+ * instance across concurrent requests from different users could leak or
+ * interleave sessions. `persistSession: false` ensures this client never tries
+ * to read/write a session from a shared storage location.
+ */
+function createRequestScopedSupabaseClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
+
+/**
+ * Build the email actually sent to Supabase Auth.
+ *
+ * Supabase Auth requires a globally-unique email across the whole project, not
+ * scoped per store. To avoid collisions between stores (e.g. two customers in
+ * different stores registering with the same phone number), we namespace the
+ * email with the `storeId`.
+ *
+ * NOTE: We intentionally do NOT use a "+tag" in the local-part (e.g.
+ * `phone+storeId@phone.local`). Live testing against Supabase Auth showed that
+ * the "+" character in the local-part is rejected with `email_address_invalid`.
+ * Instead we derive a deterministic SHA-256 hash of `(storeId, identifier)` and
+ * use the hex digest as the local-part. Hex is alphanumeric, so it always
+ * passes Supabase's email validation, and because the hash input includes the
+ * `storeId`, the same phone/email in two different stores yields two distinct
+ * (and thus non-colliding) Supabase auth emails.
+ *
+ * The customer's real email (as typed) is still stored unchanged in
+ * `Customer.email` — only the email sent to Supabase is namespaced.
+ */
+function buildSupabaseAuthEmail(
+  storeId: string,
+  email?: string,
+  phone?: string,
+): string {
+  const identifier = email || phone!.replace(/\D/g, '');
+  const digest = createHash('sha256')
+    .update(`${storeId}:${identifier}`)
+    .digest('hex')
+    .slice(0, 32);
+  const domain = email ? email.split('@')[1] : 'phone.local';
+  return `${digest}@${domain}`;
+}
+
 
 interface SessionPayload {
   customer: {
@@ -62,6 +118,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const supabase = createRequestScopedSupabaseClient();
+
     let supabaseUserId: string;
     let session = null;
 
@@ -81,8 +139,10 @@ export async function POST(req: NextRequest) {
 
       // Supabase Auth requires an email for signUp. If only a phone was
       // provided, use a placeholder email derived from the phone so the
-      // customer can still authenticate with Supabase.
-      const authEmail = email || `${phone!.replace(/\D/g, '')}@phone.local`;
+      // customer can still authenticate with Supabase. Either way, the email
+      // sent to Supabase is namespaced with the storeId to avoid cross-store
+      // collisions.
+      const authEmail = buildSupabaseAuthEmail(storeId, email, phone);
 
       const { data, error } = await supabase.auth.signUp({
         email: authEmail,
@@ -118,7 +178,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const authEmail = email || `${phone!.replace(/\D/g, '')}@phone.local`;
+      const authEmail = buildSupabaseAuthEmail(storeId, email, phone);
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email: authEmail,
@@ -191,13 +251,11 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    // Revoke the Supabase session if a token is present in the cookie.
+    // Clear the httpOnly session cookie. This is sufficient to end the current
+    // session on this browser. We intentionally do NOT call
+    // supabase.auth.signOut({ scope: 'global' }) here, because that would sign
+    // the customer out of every device/session, not just the current one.
     const cookieName = sessionCookieName(storeId);
-    const token = cookies().get(cookieName)?.value;
-    if (token) {
-      await supabase.auth.signOut({ scope: 'global' });
-    }
-
     const res = NextResponse.json({ ok: true });
     res.cookies.set(cookieName, '', { ...cookieOptions(0), maxAge: 0 });
     return res;

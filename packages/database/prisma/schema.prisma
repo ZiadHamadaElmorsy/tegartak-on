@@ -121,16 +121,18 @@ model Variant {
 }
 
 model Customer {
-  id          String    @id @default(uuid())
-  storeId     String
-  email       String?
-  phone       String?
-  name        String
-  address     String?
-  city        String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  lastOrderAt DateTime?
+  id             String    @id @default(uuid())
+  storeId        String
+  email          String?
+  phone          String?
+  name           String
+  address        String?
+  city           String?
+  supabaseUserId String?   @unique // ربط بحساب Supabase Auth
+  createdAt      DateTime  @default(now())
+
+  updatedAt      DateTime  @updatedAt
+  lastOrderAt    DateTime?
 
   store  Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
   orders Order[]
@@ -138,6 +140,7 @@ model Customer {
   @@unique([storeId, email])
   @@index([storeId])
 }
+
 
 model Order {
   id              String      @id @default(uuid())
