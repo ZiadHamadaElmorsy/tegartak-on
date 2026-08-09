@@ -12,6 +12,11 @@
     "price_from": "From",
     "hero_title": "Welcome to our store",
     "hero_subtitle": "Discover thoughtfully curated products designed with care.",
-    "shop_now": "Shop Now"
+    "shop_now": "Shop Now",
+    "outOfStock": "Out of Stock",
+    "orderViaWhatsApp": "Order via WhatsApp",
+    "description": "Description",
+    "variants": "Variants"
   }
 }
+

@@ -12,6 +12,11 @@
     "price_from": "يبدأ من",
     "hero_title": "مرحبا بكم في متجرنا",
     "hero_subtitle": "اكتشف منتجات منسقة بعناية ومصممة بكل اهتمام.",
-    "shop_now": "تسوق الآن"
+    "shop_now": "تسوق الآن",
+    "outOfStock": "غير متوفر",
+    "orderViaWhatsApp": "اطلب عبر واتساب",
+    "description": "الوصف",
+    "variants": "الخيارات"
   }
 }
+
