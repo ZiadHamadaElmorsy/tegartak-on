@@ -13,17 +13,24 @@ import { PrismaClient } from '@tegartkon/database';
  * - DELETE: clear the httpOnly session cookie (ends the current session on
  *   this browser only — no global sign-out).
  *
- * The cookie name is scoped per store (`sf_session_${storeId}`) so sessions
+ * The cookie name is scoped per store (`sf_session_${storeSlug}`) so sessions
  * never leak across stores even when multiple stores are open on the same
  * domain locally.
+ *
+ * IMPORTANT: The `storeId` value sent by the client is actually the store's
+ * *slug* (e.g. `my-store`), not the real Prisma UUID. We treat it as a slug
+ * conceptually, look up the real `Store` row by slug, and use `store.id` (the
+ * UUID) everywhere a real foreign key is required inside Prisma queries. The
+ * slug is only used for the cookie name so it stays consistent with the rest
+ * of the code that reads the cookie by slug.
  */
 
 const prisma = new PrismaClient();
 
 const SESSION_COOKIE_PREFIX = 'sf_session_';
 
-function sessionCookieName(storeId: string): string {
-  return `${SESSION_COOKIE_PREFIX}${storeId}`;
+function sessionCookieName(storeSlug: string): string {
+  return `${SESSION_COOKIE_PREFIX}${storeSlug}`;
 }
 
 function cookieOptions(maxAge: number) {
@@ -59,7 +66,7 @@ function createRequestScopedSupabaseClient() {
  * Supabase Auth requires a globally-unique email across the whole project, not
  * scoped per store. To avoid collisions between stores (e.g. two customers in
  * different stores registering with the same phone number), we namespace the
- * email with the `storeId`.
+ * email with the real `store.id` (the UUID).
  *
  * NOTE: We intentionally do NOT use a "+tag" in the local-part (e.g.
  * `phone+storeId@phone.local`). Live testing against Supabase Auth showed that
@@ -118,6 +125,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // The client sends the store *slug* (e.g. `my-store`). Look up the real
+    // Store row so we can use its UUID as the actual foreign key everywhere.
+    const storeSlug = storeId;
+    const store = await prisma.store.findUnique({
+      where: { slug: storeSlug },
+    });
+    if (!store) {
+      return NextResponse.json(
+        { message: 'Store not found' },
+        { status: 404 },
+      );
+    }
+    // Real Prisma UUID for this store — used as the FK in all Prisma queries.
+    const storeUuid = store.id;
+
     const supabase = createRequestScopedSupabaseClient();
 
     let supabaseUserId: string;
@@ -145,15 +167,15 @@ export async function POST(req: NextRequest) {
       // Supabase Auth requires an email for signUp. If only a phone was
       // provided, use a placeholder email derived from the phone so the
       // customer can still authenticate with Supabase. Either way, the email
-      // sent to Supabase is namespaced with the storeId to avoid cross-store
-      // collisions.
-      const authEmail = buildSupabaseAuthEmail(storeId, email, phone);
+      // sent to Supabase is namespaced with the real store UUID to avoid
+      // cross-store collisions.
+      const authEmail = buildSupabaseAuthEmail(storeUuid, email, phone);
 
       const { data, error } = await supabase.auth.signUp({
         email: authEmail,
         password,
         options: {
-          data: { storeId, name, role: 'customer' },
+          data: { storeId: storeUuid, name, role: 'customer' },
         },
       });
 
@@ -164,10 +186,10 @@ export async function POST(req: NextRequest) {
       supabaseUserId = data.user!.id;
       session = data.session;
 
-      // Create the Customer row scoped by storeId + supabaseUserId.
+      // Create the Customer row scoped by storeUuid + supabaseUserId.
       await prisma.customer.create({
         data: {
-          storeId,
+          storeId: storeUuid,
           name,
           email: email || null,
           phone: phone || null,
@@ -186,7 +208,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const authEmail = buildSupabaseAuthEmail(storeId, email, phone);
+      const authEmail = buildSupabaseAuthEmail(storeUuid, email, phone);
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email: authEmail,
@@ -200,9 +222,9 @@ export async function POST(req: NextRequest) {
       supabaseUserId = data.user!.id;
       session = data.session;
 
-      // Load the Customer row scoped by storeId + supabaseUserId.
+      // Load the Customer row scoped by storeUuid + supabaseUserId.
       const customer = await prisma.customer.findFirst({
-        where: { storeId, supabaseUserId },
+        where: { storeId: storeUuid, supabaseUserId },
       });
 
       if (!customer) {
@@ -229,7 +251,7 @@ export async function POST(req: NextRequest) {
     const payload: SessionPayload = {
       customer: {
         id: supabaseUserId,
-        storeId,
+        storeId: storeUuid,
         name: customerName,
         email: email || null,
         phone: phone || null,
@@ -239,7 +261,9 @@ export async function POST(req: NextRequest) {
     };
 
 
-    const cookieName = sessionCookieName(storeId);
+    // The cookie name uses the *slug* so it stays consistent with the rest of
+    // the code that reads the cookie by slug.
+    const cookieName = sessionCookieName(storeSlug);
     const res = NextResponse.json({ session: payload });
     res.cookies.set(cookieName, session.access_token, cookieOptions(session.expires_in));
     return res;
@@ -264,11 +288,24 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
+    // The client sends the store *slug*. Look up the real Store row so we can
+    // validate it exists (and keep the cookie name consistent by slug).
+    const storeSlug = storeId;
+    const store = await prisma.store.findUnique({
+      where: { slug: storeSlug },
+    });
+    if (!store) {
+      return NextResponse.json(
+        { message: 'Store not found' },
+        { status: 404 },
+      );
+    }
+
     // Clear the httpOnly session cookie. This is sufficient to end the current
     // session on this browser. We intentionally do NOT call
     // supabase.auth.signOut({ scope: 'global' }) here, because that would sign
     // the customer out of every device/session, not just the current one.
-    const cookieName = sessionCookieName(storeId);
+    const cookieName = sessionCookieName(storeSlug);
     const res = NextResponse.json({ ok: true });
     res.cookies.set(cookieName, '', { ...cookieOptions(0), maxAge: 0 });
     return res;

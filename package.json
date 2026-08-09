@@ -14,5 +14,6 @@
     "dotenv": "^17.4.2",
     "eslint": "^10.8.0",
     "turbo": "^2.0.0"
-  }
+  },
+  "packageManager": "pnpm@11.20.0"
 }
