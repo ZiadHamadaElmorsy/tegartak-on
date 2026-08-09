@@ -122,8 +122,13 @@ export async function POST(req: NextRequest) {
 
     let supabaseUserId: string;
     let session = null;
+    // The customer's name as stored in the database. For register it comes
+    // from the request body; for login it is loaded from the Customer row so
+    // we never trust a client-supplied name on sign-in.
+    let customerName: string;
 
     if (mode === 'register') {
+
       if (!name) {
         return NextResponse.json(
           { message: 'Name is required' },
@@ -169,7 +174,10 @@ export async function POST(req: NextRequest) {
           supabaseUserId,
         },
       });
+
+      customerName = name;
     } else {
+
       // mode === 'login'
       if (!email && !phone) {
         return NextResponse.json(
@@ -203,7 +211,11 @@ export async function POST(req: NextRequest) {
           { status: 404 },
         );
       }
+
+      // Use the name stored in the database, never a client-supplied value.
+      customerName = customer.name;
     }
+
 
     if (!session) {
       // Email confirmation may be required. Return a message so the client
@@ -218,13 +230,14 @@ export async function POST(req: NextRequest) {
       customer: {
         id: supabaseUserId,
         storeId,
-        name,
+        name: customerName,
         email: email || null,
         phone: phone || null,
       },
       accessToken: session.access_token,
       expiresAt: Date.now() + session.expires_in * 1000,
     };
+
 
     const cookieName = sessionCookieName(storeId);
     const res = NextResponse.json({ session: payload });
