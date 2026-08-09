@@ -1,107 +1,13 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
-// Sample featured products (placeholder data while the backend/data layer
-// is not yet connected. Replace with a real data fetch + ISR revalidation.)
-const featuredProducts = [
-  { id: 1, title: 'Artisan Wool Scarf', price: 49.0 },
-  { id: 2, title: 'Hand-thrown Stoneware Mug', price: 28.5 },
-  { id: 3, title: 'Minimal Leather Tote', price: 120.0 },
-];
-
-export const revalidate = 60; // ISR: revalidate homepage every 60s
-
-export function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'ar' }];
-}
-
-export default async function HomePage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
-  setRequestLocale(locale);
-
-  const t = await getTranslations('Storefront');
-
-  const formatPrice = (price: number) =>
-    new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
-
-  return (
-    <main>
-      {/* Glassmorphism navigation */}
-      <nav className="glass-nav z-10 flex items-center justify-between py-4">
-        <div className="flex items-center gap-2">
-          <span className="inline-block h-8 w-8 rounded-xl bg-[#1a1a1a]" />
-          <span className="label-sm">{t('storeName')}</span>
-        </div>
-        <div className="flex items-center gap-5">
-          <button type="button" className="label-sm text-[#1a1a1a] transition-opacity hover:opacity-60">
-            {t('search')}
-          </button>
-          <button type="button" className="label-sm text-[#1a1a1a] transition-opacity hover:opacity-60">
-            {t('cart')}
-          </button>
-        </div>
-      </nav>
-
-      {/* Hero */}
-      <section className="flex flex-col items-start gap-8 py-16 lg:py-24">
-        <span className="label-sm text-[#2456e6]">{t('tagline')}</span>
-        <h1 className="display-lg max-w-2xl">{t('hero_title')}</h1>
-        <p className="max-w-xl text-lg leading-relaxed text-[#5a5a55]">
-          {t('hero_subtitle')}
-        </p>
-        <button type="button" className="btn-storefront btn-storefront--ink">
-          {t('shop_now')}
-        </button>
-      </section>
-
-      {/* Featured products */}
-      <section className="py-12">
-        <div className="mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="headline-md">{t('featuredProducts')}</h2>
-            <p className="mt-1 text-sm text-[#5a5a55]">
-              {t('featuredSubtitle')}
-            </p>
-          </div>
-          <button type="button" className="label-sm text-[#2456e6] hover:underline">
-            {t('viewAll')}
-          </button>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredProducts.map((product) => (
-            <article key={product.id} className="product-card group">
-              <div className="product-card__image flex items-center justify-center text-[#c9c3b8]">
-                {/* Placeholder image block until real media is available */}
-                <span className="label-sm">4:5</span>
-              </div>
-              <div className="product-card__body">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-base font-medium text-[#1a1a1a]">
-                    {product.title}
-                  </h3>
-                  <span className="shrink-0 text-sm font-semibold text-[#1a1a1a]">
-                    {formatPrice(product.price)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="product-card__quick-add mt-4 w-full"
-                >
-                  <span className="inline-flex h-11 w-full items-center justify-center rounded-[24px] bg-[#2456e6] text-sm font-medium text-white">
-                    {t('addToCart')}
-                  </span>
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
-  );
+/**
+ * Locale root (`/en`, `/ar`) — no store slug.
+ *
+ * This is a multi-tenant platform: every store must have a clear slug in the
+ * URL (`/[locale]/[slug]/...`). There is no generic "home" page without a slug,
+ * and there is no platform landing page yet, so any request to `/en` or `/ar`
+ * (without a store slug) is not a valid store link → 404.
+ */
+export default function LocaleRootPage() {
+  notFound();
 }

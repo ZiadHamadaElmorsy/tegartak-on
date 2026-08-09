@@ -198,12 +198,3 @@ export async function getCategoryBySlug(
 ): Promise<Category | null> {
   return CATEGORIES.find((c) => c.slug === slug) ?? null;
 }
-
-/**
- * Return the direct children of a category (single-level hierarchy).
- */
-export async function getChildCategories(
-  parentId: string,
-): Promise<Category[]> {
-  return CATEGORIES.filter((c) => c.parentId === parentId);
-}
